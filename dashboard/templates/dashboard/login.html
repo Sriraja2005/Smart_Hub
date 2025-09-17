@@ -1,0 +1,132 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Smart Hub{% endblock %}
+{% block nav %}{% endblock %}
+{% block content %}
+<div class="container-fluid">
+  <div class="row justify-content-center align-items-center min-vh-100">
+    <div class="col-12 col-md-10 col-lg-8">
+      <div class="text-center mb-5">
+        <div class="fw-bold" style="font-family: 'Poppins', system-ui; font-size: 48px; letter-spacing: 0.5px;">
+          Smart <span class="text-primary">Hub</span>
+        </div>
+        <p class="text-muted mt-3">Choose your login type to continue</p>
+      </div>
+      
+      <!-- Student and Teacher Login Row -->
+      <div class="row mb-4">
+        <!-- Student Login -->
+        <div class="col-md-6 mb-3">
+          <div class="card h-100 border-0 shadow-sm login-card" onclick="showLoginForm('student')">
+            <div class="card-body text-center p-4">
+              <div class="mb-3">
+                <i class="fas fa-graduation-cap fa-3x text-primary"></i>
+              </div>
+              <h4 class="card-title">Student Login</h4>
+              <p class="card-text text-muted">Access your student dashboard and manage your academic profile</p>
+            </div>
+          </div>
+        </div>
+        <!-- Teacher Login -->
+        <div class="col-md-6 mb-3">
+          <div class="card h-100 border-0 shadow-sm login-card" onclick="showLoginForm('teacher')">
+            <div class="card-body text-center p-4">
+              <div class="mb-3">
+                <i class="fas fa-chalkboard-teacher fa-3x text-success"></i>
+              </div>
+              <h4 class="card-title">Teacher Login</h4>
+              <p class="card-text text-muted">Manage student profiles and verify academic achievements</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Institute Login Row -->
+      <div class="row">
+        <div class="col-md-6 mx-auto">
+          <div class="card h-100 border-0 shadow-sm login-card" onclick="showLoginForm('institute')">
+            <div class="card-body text-center p-4">
+              <div class="mb-3">
+                <i class="fas fa-university fa-3x text-warning"></i>
+              </div>
+              <h4 class="card-title">Institute Login</h4>
+              <p class="card-text text-muted">Access institute overview and detailed analytics</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Login Form Modal -->
+<div class="modal fade" id="loginModal" tabindex="-1" aria-labelledby="loginModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="loginModalLabel">Login</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        
+        <form method="post" action="{% url 'dashboard:login' %}">
+          {% csrf_token %}
+          <input type="hidden" name="role" id="loginRole" value="{{ request.POST.role|default:'' }}">
+          {% if form.errors %}
+          <div class="alert alert-danger py-2 mb-3">
+            {% for field, errors in form.errors.items %}
+              {% for error in errors %}
+                {{ error }}
+              {% endfor %}
+            {% endfor %}
+          </div>
+          <i id="loginErrorMarker" style="display:none"></i>
+          {% endif %}
+          
+          <div class="mb-3">
+            <label class="form-label">Username</label>
+            {{ form.username }}
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Password</label>
+            {{ form.password }}
+          </div>
+          <button class="btn btn-primary w-100" type="submit">Sign in</button>
+        </form>
+        <p class="text-center text-muted small mt-3">Only admin can create user accounts.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.login-card {
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.login-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 25px rgba(0,0,0,0.1) !important;
+}
+
+.min-vh-100 {
+  min-height: 100vh;
+}
+</style>
+
+<script>
+function showLoginForm(role) {
+  var hiddenRole = document.getElementById('loginRole');
+  if (hiddenRole && role) hiddenRole.value = role;
+  var modal = new bootstrap.Modal(document.getElementById('loginModal'));
+  modal.show();
+}
+// Auto-open modal on validation error so the alert shows properly
+document.addEventListener('DOMContentLoaded', function(){
+  if (document.getElementById('loginErrorMarker')) {
+    var roleVal = document.getElementById('loginRole') ? document.getElementById('loginRole').value : '';
+    showLoginForm(roleVal || 'student');
+  }
+});
+</script>
+{% endblock %}

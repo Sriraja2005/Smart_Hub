@@ -1,0 +1,336 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Institute Details - Smart Hub{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="h3 mb-0">Institute Detailed Information</h2>
+                <a href="{% url 'dashboard:institute_dashboard' %}" class="btn btn-outline-primary">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Overview
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Faculty Information -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chalkboard-teacher text-primary me-2"></i>
+                        Faculty Information
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Department</th>
+                                    <th>Email</th>
+                                    <th>Last Login</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for teacher in faculty_info %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="avatar-sm bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-2">
+                                                {{ teacher.first_name|first|upper }}{{ teacher.last_name|first|upper }}
+                                            </div>
+                                            {{ teacher.get_full_name|default:teacher.username }}
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-info">{{ teacher.department|default:"N/A" }}</span>
+                                    </td>
+                                    <td>{{ teacher.email|default:"N/A" }}</td>
+                                    <td>{{ teacher.last_login|date:"M d, Y"|default:"Never" }}</td>
+                                    <td>
+                                        {% if teacher.is_active %}
+                                            <span class="badge bg-success">Active</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">Inactive</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted">No faculty members found</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Student Information -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-graduation-cap text-success me-2"></i>
+                        Student Information
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Registration No.</th>
+                                    <th>Department</th>
+                                    <th>Program</th>
+                                    <th>Year</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for student in student_info %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            {% if student.photo %}
+                                                <img src="{{ student.photo.url }}" alt="Photo" class="avatar-sm rounded-circle me-2">
+                                            {% else %}
+                                                <div class="avatar-sm bg-success text-white rounded-circle d-flex align-items-center justify-content-center me-2">
+                                                    {{ student.full_name|first|upper }}
+                                                </div>
+                                            {% endif %}
+                                            {{ student.full_name }}
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <code>{{ student.registration_number }}</code>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-info">{{ student.department }}</span>
+                                    </td>
+                                    <td>{{ student.program }}</td>
+                                    <td>{{ student.year|default:"N/A" }}</td>
+                                    <td>
+                                        {% if student.status == 'active' %}
+                                            <span class="badge bg-success">Active</span>
+                                        {% else %}
+                                            <span class="badge bg-warning">Alumni</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted">No students found</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Institute Achievements Summary + Add -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-trophy text-warning me-2"></i>
+                        Institute Achievements
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-end mb-3">
+                        <button class="btn btn-primary" type="button" data-bs-toggle="collapse" data-bs-target="#addAchievementCollapse" aria-expanded="false" aria-controls="addAchievementCollapse">
+                            <i class="fas fa-plus me-1"></i> Add Achievement
+                        </button>
+                    </div>
+                    <div class="collapse" id="addAchievementCollapse">
+                        <div class="card border mb-4">
+                            <div class="card-body">
+                                <form method="post" action="{% url 'dashboard:add_institute_achievement' %}" enctype="multipart/form-data">
+                                    {% csrf_token %}
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <label class="form-label">Title</label>
+                                            {{ achievement_form.title }}
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label">Date</label>
+                                            {{ achievement_form.date }}
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label">Category</label>
+                                            {{ achievement_form.category }}
+                                        </div>
+                                        <div class="col-12">
+                                            <label class="form-label">Description</label>
+                                            {{ achievement_form.description }}
+                                        </div>
+                                      
+                                        <div class="col-md-6">
+                                            <label class="form-label">Document (PDF/Image)</label>
+                                            {{ achievement_form.document }}
+                                        </div>
+                                        <div class="col-12 d-flex align-items-end justify-content-end">
+                                            <button class="btn btn-success px-4" type="submit">
+                                                <i class="fas fa-save me-1"></i> Save Achievement
+                                            </button>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        {% for ach in institute_achievements %}
+                        <div class="col-md-6 col-lg-4 mb-3">
+                            <a href="{% if ach.photo %}{{ ach.photo.url }}{% elif ach.document %}{{ ach.document.url }}{% else %}#{% endif %}" target="_blank" class="text-decoration-none text-reset">
+                            <div class="card border achievement-card projects-card">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center mb-2">
+                                        {% if ach.photo %}
+                                            <img src="{{ ach.photo.url }}" alt="Achievement Photo" class="avatar-sm rounded-circle me-2">
+                                        {% else %}
+                                            <div class="avatar-sm bg-warning text-white rounded-circle d-flex align-items-center justify-content-center me-2">
+                                                <i class="fas fa-trophy"></i>
+                                            </div>
+                                        {% endif %}
+                                        <div>
+                                            <h6 class="mb-0">{{ ach.title }}</h6>
+                                            {% if ach.date %}<small class="text-muted">{{ ach.date|date:"M d, Y" }}</small>{% endif %}
+                                        </div>
+                                    </div>
+                                    {% if ach.description %}
+                                        <p class="small mb-2 text-muted">{{ ach.description|truncatewords:25 }}</p>
+                                    {% endif %}
+                                    <div class="mt-2">
+                                        <span class="badge bg-secondary">{{ ach.category|title }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            </a>
+                        </div>
+                        {% empty %}
+                        <div class="col-12 text-center text-muted">
+                            <i class="fas fa-trophy fa-3x mb-3"></i>
+                            <p>No institute achievements yet</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Removed student-level detailed achievements -->
+
+    <!-- Department Information -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-building text-info me-2"></i>
+                        Department Information
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for dept in department_details %}
+                        <div class="col-md-6 col-lg-4 mb-3">
+                            <div class="card border">
+                                <div class="card-body">
+                                    <h6 class="card-title text-primary">{{ dept.department }}</h6>
+                                    <div class="row text-center">
+                                        <div class="col-6">
+                                            <div class="text-success">
+                                                <i class="fas fa-users"></i>
+                                                <div class="fw-bold h5">{{ dept.student_count }}</div>
+                                                <small class="text-muted">Students</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-6">
+                                            <div class="text-info">
+                                                <i class="fas fa-chalkboard-teacher"></i>
+                                                <div class="fw-bold h5">{{ dept.teacher_count }}</div>
+                                                <small class="text-muted">Teachers</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <hr>
+                                    <div class="text-center">
+                                        <small class="text-muted">
+                                            <i class="fas fa-percentage me-1"></i>
+                                            Pass Rate: {{ dept.pass_rate }}%
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <div class="col-12 text-center text-muted">
+                            <i class="fas fa-building fa-3x mb-3"></i>
+                            <p>No departments found</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.avatar-sm {
+    width: 32px;
+    height: 32px;
+    font-size: 14px;
+}
+
+.card {
+    transition: transform 0.2s;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+}
+
+.achievement-card {
+    border-left: 4px solid #007bff;
+    transition: all 0.3s ease;
+}
+
+.achievement-card:hover {
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    transform: translateY(-2px);
+}
+
+.projects-card {
+    border-left-color: #007bff;
+}
+
+.competitions-card {
+    border-left-color: #28a745;
+}
+
+.awards-card {
+    border-left-color: #ffc107;
+}
+
+.skills-card {
+    border-left-color: #17a2b8;
+}
+</style>
+{% endblock %}

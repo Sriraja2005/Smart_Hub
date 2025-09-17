@@ -1,0 +1,242 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+{% block title %}Institute Dashboard - Smart Hub{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="h3 mb-0">Institute Overview Dashboard</h2>
+                <div class="text-muted">
+                    <i class="fas fa-university me-2"></i>
+                    Smart Hub University
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Statistics Cards -->
+    <div class="row mb-4">
+        <!-- Total Students -->
+        <div class="col-md-3 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center p-4">
+                    <div class="d-flex justify-content-center mb-3">
+                        <div class="rounded-circle bg-success d-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                            <img src="{% static 'dashboard/static/1.jpeg' %}" alt="Students" class="stat-icon">
+                        </div>
+                    </div>
+                    <h2 class="display-6 fw-bold text-dark mb-2">{{ total_students|floatformat:0 }}</h2>
+                    <p class="text-muted mb-0">Total Students</p>
+                    <small class="text-muted">Across all departments</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Departments -->
+        <div class="col-md-3 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center p-4">
+                    <div class="d-flex justify-content-center mb-3">
+                        <div class="rounded-circle bg-primary d-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                            <img src="{% static 'dashboard/static/3.jpeg' %}" alt="Departments" class="stat-icon">
+                        </div>
+                    </div>
+                    <h2 class="display-6 fw-bold text-dark mb-2">{{ total_departments }}</h2>
+                    <p class="text-muted mb-0">Departments</p>
+                    <small class="text-muted">Engineering & Sciences</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Faculty Members -->
+        <div class="col-md-3 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center p-4">
+                    <div class="d-flex justify-content-center mb-3">
+                        <div class="rounded-circle bg-warning d-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                            <img src="{% static 'dashboard/static/4.jpeg' %}" alt="Faculty" class="stat-icon">
+                        </div>
+                    </div>
+                    <h2 class="display-6 fw-bold text-dark mb-2">{{ total_teachers }}</h2>
+                    <p class="text-muted mb-0">Faculty Members</p>
+                    <small class="text-muted">Teaching & Non-teaching</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Placement Rate -->
+        <div class="col-md-3 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center p-4">
+                    <div class="d-flex justify-content-center mb-3">
+                        <div class="rounded-circle bg-info d-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                            <img src="{% static 'dashboard/static/2.jpeg' %}" alt="Placement" class="stat-icon">
+                        </div>
+                    </div>
+                    <h2 class="display-6 fw-bold text-dark mb-2">{{ placement_rate }}%</h2>
+                    <p class="text-muted mb-0">Placement Rate</p>
+                    <small class="text-muted">Current academic year</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pass Percentage and Achievements Row -->
+    <div class="row mb-4">
+        <!-- Pass Percentage -->
+        <div class="col-md-6 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center p-4">
+                    <div class="d-flex justify-content-center mb-3">
+                        <div class="rounded-circle bg-danger d-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                            <i class="fas fa-chart-bar fa-2x text-white"></i>
+                        </div>
+                    </div>
+                    <h2 class="display-6 fw-bold text-dark mb-2">{{ pass_percentage }}%</h2>
+                    <p class="text-muted mb-0">Pass Percentage</p>
+                    <small class="text-muted">Overall success rate</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Achievements -->
+        <div class="col-md-6 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center p-4">
+                    <div class="d-flex justify-content-center mb-3">
+                        <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                            <i class="fas fa-trophy fa-2x text-white"></i>
+                        </div>
+                    </div>
+                    <h2 class="display-6 fw-bold text-dark mb-2">{{ total_achievements }}</h2>
+                    <p class="text-muted mb-0">Achievements</p>
+                    <small class="text-muted">Student accomplishments</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pie Charts Row -->
+   
+
+    <!-- Department Breakdown -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">Department Statistics</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for dept in department_stats %}
+                        <div class="col-md-4 mb-3">
+                            <div class="border rounded p-3">
+                                <h6 class="fw-bold text-primary">{{ dept.department }}</h6>
+                                <div class="row text-center">
+                                    <div class="col-6">
+                                        <div class="text-success">
+                                            <i class="fas fa-users"></i>
+                                            <div class="fw-bold">{{ dept.student_count }}</div>
+                                            <small class="text-muted">Students</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="text-info">
+                                            <i class="fas fa-chalkboard-teacher"></i>
+                                            <div class="fw-bold">{{ dept.teacher_count }}</div>
+                                            <small class="text-muted">Teachers</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- More Details Button -->
+    <div class="row">
+        <div class="col-12 text-center">
+            <a href="{% url 'dashboard:institute_details' %}" class="btn btn-primary btn-lg">
+                More Details →
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+.stat-icon { width: 42px; height: 42px; object-fit: contain; filter: brightness(0) invert(1); }
+</style>
+
+<script>
+// Pass Rate Pie Chart
+const passRateCtx = document.getElementById('passRateChart').getContext('2d');
+const passRateChart = new Chart(passRateCtx, {
+    type: 'pie',
+    data: {
+        labels: ['Passed', 'Failed'],
+        datasets: [{
+            data: [{{ pass_percentage }}, {{ failed_percentage }}],
+            backgroundColor: [
+                '#28a745',
+                '#dc3545'
+            ],
+            borderWidth: 2,
+            borderColor: '#fff'
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                position: 'bottom',
+                labels: {
+                    padding: 20,
+                    usePointStyle: true
+                }
+            }
+        }
+    }
+});
+
+// Placement Pie Chart
+const placementCtx = document.getElementById('placementChart').getContext('2d');
+const placementChart = new Chart(placementCtx, {
+    type: 'pie',
+    data: {
+        labels: ['Placed', 'Not Placed'],
+        datasets: [{
+            data: [{{ placement_rate }}, {{ not_placed_percentage }}],
+            backgroundColor: [
+                '#17a2b8',
+                '#6c757d'
+            ],
+            borderWidth: 2,
+            borderColor: '#fff'
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                position: 'bottom',
+                labels: {
+                    padding: 20,
+                    usePointStyle: true
+                }
+            }
+        }
+    }
+});
+</script>
+{% endblock %}
